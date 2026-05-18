@@ -1,0 +1,169 @@
+// AtomQuest Goal Setting & Tracking Portal
+// Prisma schema (PostgreSQL)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  EMPLOYEE
+  MANAGER
+  ADMIN
+}
+
+enum UomType {
+  MIN_NUMERIC // Higher-is-better numeric
+  MIN_PERCENT // Higher-is-better %
+  MAX_NUMERIC // Lower-is-better numeric
+  MAX_PERCENT // Lower-is-better %
+  TIMELINE
+  ZERO
+}
+
+enum GoalSheetStatus {
+  DRAFT
+  SUBMITTED
+  RETURNED
+  APPROVED
+  LOCKED
+}
+
+enum GoalStatus {
+  NOT_STARTED
+  ON_TRACK
+  COMPLETED
+}
+
+enum Quarter {
+  Q1
+  Q2
+  Q3
+  Q4
+}
+
+enum CheckinWindowStatus {
+  CLOSED
+  OPEN
+}
+
+model User {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         Role      @default(EMPLOYEE)
+  department   String?
+  designation  String?
+  managerId    String?
+  manager      User?     @relation("Reports", fields: [managerId], references: [id])
+  reports      User[]    @relation("Reports")
+
+  goalSheets   GoalSheet[]
+  audits       AuditLog[]  @relation("AuditActor")
+  checkins     Checkin[]   @relation("CheckinByUser")
+  createdAt    DateTime  @default(now())
+}
+
+model ThrustArea {
+  id    String  @id @default(cuid())
+  name  String  @unique
+  goals Goal[]
+}
+
+model Cycle {
+  id        String   @id @default(cuid())
+  name      String   @unique   // e.g. "FY 2026"
+  year      Int
+  active    Boolean  @default(false)
+  // Phase / window flags managed by Admin
+  goalSettingOpen Boolean @default(true)
+  q1Open          Boolean @default(false)
+  q2Open          Boolean @default(false)
+  q3Open          Boolean @default(false)
+  q4Open          Boolean @default(false)
+  startDate DateTime?
+  endDate   DateTime?
+  goalSheets GoalSheet[]
+  createdAt  DateTime  @default(now())
+}
+
+model GoalSheet {
+  id        String          @id @default(cuid())
+  user      User            @relation(fields: [userId], references: [id])
+  userId    String
+  cycle     Cycle           @relation(fields: [cycleId], references: [id])
+  cycleId   String
+  status    GoalSheetStatus @default(DRAFT)
+  submittedAt DateTime?
+  approvedAt  DateTime?
+  approvedBy  String?
+  returnNote  String?
+  lockedAt    DateTime?
+  goals     Goal[]
+  checkins  Checkin[]
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@unique([userId, cycleId])
+}
+
+model Goal {
+  id           String      @id @default(cuid())
+  sheet        GoalSheet   @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  sheetId      String
+  thrustArea   ThrustArea  @relation(fields: [thrustAreaId], references: [id])
+  thrustAreaId String
+  title        String
+  description  String?
+  uom          UomType
+  targetValue  String      // store as string to support numeric & date targets
+  unit         String?     // e.g. "INR Cr", "days", "%"
+  weightage    Int         // 10..100, integer percentage
+  status       GoalStatus  @default(NOT_STARTED)
+  // shared goal linkage: when a master KPI is pushed to many employees
+  sharedParentId String?
+  sharedParent   Goal?     @relation("SharedFromParent", fields: [sharedParentId], references: [id])
+  sharedChildren Goal[]    @relation("SharedFromParent")
+  // current achievement (kept on goal for fast reads; per-quarter detail in Checkin)
+  currentAchievement String?
+  checkins     Checkin[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+}
+
+model Checkin {
+  id         String   @id @default(cuid())
+  sheet      GoalSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  sheetId    String
+  goal       Goal     @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  goalId     String
+  quarter    Quarter
+  actualValue String?
+  status     GoalStatus @default(NOT_STARTED)
+  employeeComment String?
+  managerComment  String?
+  managerCommentBy String?
+  managerCommentAt DateTime?
+  loggedBy   User?    @relation("CheckinByUser", fields: [loggedById], references: [id])
+  loggedById String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([goalId, quarter])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actor     User     @relation("AuditActor", fields: [actorId], references: [id])
+  actorId   String
+  action    String
+  entity    String
+  entityId  String
+  meta      Json?
+  createdAt DateTime @default(now())
+}

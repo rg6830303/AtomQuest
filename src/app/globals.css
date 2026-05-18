@@ -1,0 +1,51 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+}
+
+html, body {
+  background: #f5f7fb;
+  color: #0f1f3a;
+  font-feature-settings: "cv11", "ss01";
+}
+
+@layer components {
+  .card {
+    @apply rounded-xl border border-slate-200 bg-white shadow-card;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-navy-900 text-white hover:bg-navy-800 focus:outline-none focus:ring-2 focus:ring-navy-400;
+  }
+  .btn-accent {
+    @apply btn bg-brand-500 text-navy-900 hover:bg-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-300;
+  }
+  .btn-ghost {
+    @apply btn border border-slate-200 bg-white text-navy-900 hover:bg-slate-50;
+  }
+  .btn-danger {
+    @apply btn border border-red-200 bg-red-50 text-red-700 hover:bg-red-100;
+  }
+  .input {
+    @apply block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-navy-900 shadow-soft placeholder:text-slate-400 focus:border-navy-500 focus:outline-none focus:ring-2 focus:ring-navy-200;
+  }
+  .label {
+    @apply block text-xs font-semibold uppercase tracking-wide text-navy-700;
+  }
+  .pill {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium;
+  }
+  .pill-gray  { @apply pill bg-slate-100 text-slate-700; }
+  .pill-blue  { @apply pill bg-navy-100 text-navy-800; }
+  .pill-green { @apply pill bg-emerald-100 text-emerald-800; }
+  .pill-amber { @apply pill bg-amber-100 text-amber-800; }
+  .pill-red   { @apply pill bg-red-100 text-red-700; }
+  .pill-brand { @apply pill bg-brand-100 text-brand-800; }
+  .table-th { @apply px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide text-slate-500; }
+  .table-td { @apply px-3 py-2 text-sm text-navy-900; }
+}
