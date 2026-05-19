@@ -1,5 +1,8 @@
 # AtomQuest — Goal Setting & Tracking Portal
 
+**🚀 Live Demo:** https://atomquest-goal-portal-eight-ivory.vercel.app/
+**Demo credentials:** any account at `*@atomquest.dev` / `password123` — see [Demo Walkthrough](#demo-walkthrough)
+
 End-to-end web portal for **AtomQuest Hackathon 1.0**: in-house goal setting,
 quarterly check-ins, manager approvals, shared KPIs, exportable reports, and
 audit-ready governance.
